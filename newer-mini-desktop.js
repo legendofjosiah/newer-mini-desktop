@@ -166,86 +166,40 @@ desktopApps.forEach(app=>{
       winClose.onclick = () => { clearInterval(intervalId); win.remove(); };
     }
 
-    // ---------- WorldPlay ----------
-    if(app.name==="WorldPlay"){
-      // Physics Sandbox code here...
-    }
-
-    // ---------- Tetris ----------
-    if(app.name==="TetraDrop"){
-      // Tetris code here...
-    }
-
     // ---------- Embedded YouTube ----------
     if(app.name==="TubePlayer"){
       openAppWindow("TubePlayer", `<iframe width="200" height="150" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen></iframe>`);
     }
 
-    // ---------- Page Control ----------
+    // ---------- Page Control Panel ONLY ----------
     if(app.name==="Page Control"){
-      const {win, content, winClose} = openAppWindow("Page Control", "<div id='pageControlContainer'></div>");
-      const w = document.createElement("div");
-      w.id = "pageWrapper";
-      w.contentEditable = true;
+      if(document.getElementById("editorPanel")) return;
+      var w=document.createElement("div");
       while(document.body.firstChild) w.appendChild(document.body.firstChild);
-      document.body.appendChild(w);
+      w.id="pageWrapper"; w.contentEditable=true; document.body.appendChild(w);
 
-      const p = document.createElement("div");
-      p.id = "editorPanel";
-      p.contentEditable = false;
-      p.style.position = "absolute";
-      p.style.top = "20px";
-      p.style.right = "20px";
-      p.style.zIndex = "999999";
-      p.style.background = "black";
-      p.style.color = "white";
-      p.style.padding = "12px";
-      p.style.borderRadius = "10px";
-      p.style.fontFamily = "monospace";
-      p.style.cursor = "move";
-      p.style.width = "220px";
-      p.style.boxShadow = "0 0 10px rgba(0,0,0,0.6)";
-      p.style.userSelect = "none";
-      p.innerHTML = `<b>⚡ PANEL</b><br>
-        Font:<br><input type="text" placeholder="Font" style="width:100%;"><br>
-        Text Color:<br><input type="color" style="width:100%;"><br>
-        BG Color:<br><input type="color" style="width:100%;"><br>
-        Blur:<br><input type="range" min="0" max="10" value="0" style="width:100%;"><br>
-        Brightness:<br><input type="range" min="50" max="200" value="100" style="width:100%;"><br>
-        <button style="width:100%;">🔄 Spin</button><br>
-        <button style="width:100%;">Add Text Box</button><br>
-        <button style="width:100%;">Delete Mode</button><br>
-        <button style="width:100%;">Reset</button>`;
-      w.appendChild(p);
+      var p=document.createElement("div");
+      p.id="editorPanel"; p.contentEditable=false;
+      p.style.position="fixed"; p.style.top="20px"; p.style.right="20px";
+      p.style.zIndex="999999"; p.style.background="black"; p.style.color="white";
+      p.style.padding="12px"; p.style.borderRadius="10px"; p.style.fontFamily="monospace";
+      p.style.cursor="move"; p.style.width="220px"; p.style.boxShadow="0 0 10px rgba(0,0,0,0.6)";
+      p.style.userSelect="none";
+      p.innerHTML=`<b>⚡ PANEL</b><br>Font:<br><input type="text" placeholder="Font" style="width:100%;"><br>Text Color:<br><input type="color" style="width:100%;"><br>BG Color:<br><input type="color" style="width:100%;"><br>Blur:<br><input type="range" min="0" max="10" value="0" style="width:100%;"><br>Brightness:<br><input type="range" min="50" max="200" value="100" style="width:100%;"><br><button style="width:100%;">🔄 Spin</button><br><button style="width:100%;">Add Text Box</button><br><button style="width:100%;">Delete Mode</button><br><button style="width:100%;">Reset</button>`;
+      document.body.appendChild(p);
 
-      const i = p.getElementsByTagName("input"), b = p.getElementsByTagName("button");
-      let dm = false;
-      i[0].oninput = ()=>{w.style.fontFamily=i[0].value;};
-      i[1].oninput = ()=>{w.style.color=i[1].value; w.querySelectorAll("*").forEach(e=>e.style.color="inherit");};
-      i[2].oninput = ()=>{document.body.style.backgroundColor=i[2].value;};
+      var i=p.getElementsByTagName("input"), b=p.getElementsByTagName("button"), dm=false;
+      i[0].oninput=function(){w.style.fontFamily=this.value;};
+      i[1].oninput=function(){w.style.color=this.value; w.querySelectorAll("*").forEach(e=>e.style.color="inherit");};
+      i[2].oninput=function(){document.body.style.backgroundColor=this.value;};
       function f(){w.style.filter="blur("+i[3].value+"px) brightness("+i[4].value+"%)";}
-      i[3].oninput = i[4].oninput = f;
-      b[0].onclick = ()=>{w.style.transition="transform 1s ease"; w.style.transform="rotate(360deg)"; setTimeout(()=>{w.style.transition=""; w.style.transform="rotate(0deg)";},1000);};
-      b[1].onclick = ()=>{
-          const e=document.createElement("div");
-          e.contentEditable=true; e.innerText="Edit Me";
-          e.style.position="absolute"; e.style.top="100px"; e.style.left="100px"; e.style.minWidth="100px"; e.style.minHeight="40px";
-          e.style.padding="10px"; e.style.border="2px dashed white"; e.style.background="rgba(0,0,0,0.3)";
-          e.style.color=i[1].value||"white"; e.style.fontFamily=i[0].value||"inherit"; e.style.cursor="move"; e.style.zIndex="999998";
-          w.appendChild(e);
-          let d=false,ox,oy;
-          e.addEventListener("mousedown",a=>{if(a.target.tagName!=="INPUT"&&a.target.tagName!=="BUTTON"){d=true;ox=a.clientX-e.offsetLeft;oy=a.clientY-e.offsetTop;a.stopPropagation();}});
-          document.addEventListener("mousemove",a=>{if(d){e.style.left=(a.clientX-ox)+"px";e.style.top=(a.clientY-oy)+"px";}});
-          document.addEventListener("mouseup",()=>{d=false;});
-      };
-      b[2].onclick = ()=>{dm=!dm; b[2].style.background=dm?"red":"";};
+      i[3].oninput=i[4].oninput=f;
+      b[0].onclick=function(){w.style.transition="transform 1s ease"; w.style.transform="rotate(360deg)"; setTimeout(()=>{w.style.transition=""; w.style.transform="rotate(0deg)";},1000);};
+      b[1].onclick=function(){var e=document.createElement("div");e.contentEditable=true;e.innerText="Edit Me";e.style.position="absolute";e.style.top="100px";e.style.left="100px";e.style.minWidth="100px";e.style.minHeight="40px";e.style.padding="10px";e.style.border="2px dashed white";e.style.background="rgba(0,0,0,0.3)";e.style.color=i[1].value||"white";e.style.fontFamily=i[0].value||"inherit";e.style.cursor="move";e.style.zIndex="999998";w.appendChild(e);var d=false,ox,oy;e.addEventListener("mousedown",a=>{if(a.target.tagName!=="INPUT"&&a.target.tagName!=="BUTTON"){d=true;ox=a.clientX-e.offsetLeft;oy=a.clientY-e.offsetTop;a.stopPropagation();}});document.addEventListener("mousemove",a=>{if(d){e.style.left=(a.clientX-ox)+"px";e.style.top=(a.clientY-oy)+"px";}});document.addEventListener("mouseup",()=>{d=false;});};
+      b[2].onclick=function(){dm=!dm;this.style.background=dm?"red":"";};
       document.addEventListener("click",a=>{if(dm&&!p.contains(a.target))a.target.remove();});
-      b[3].onclick = ()=>{w.removeAttribute("style");document.body.removeAttribute("style");};
-      let ox,oy,d=false;
-      p.addEventListener("mousedown",e=>{if(e.target.tagName!=="INPUT"&&e.target.tagName!=="BUTTON"){d=true;ox=e.clientX-p.offsetLeft;oy=e.clientY-p.offsetTop;e.stopPropagation();}});
-      document.addEventListener("mousemove",e=>{if(d){p.style.left=(e.clientX-ox)+"px";p.style.top=(e.clientY-oy)+"px";p.style.right="auto";}});
-      document.addEventListener("mouseup",()=>{d=false;});
-      p.addEventListener("click",e=>e.stopPropagation());
+      b[3].onclick=function(){w.removeAttribute("style");document.body.removeAttribute("style");};
+      var ox,oy,d=false;p.addEventListener("mousedown",e=>{if(e.target.tagName!=="INPUT"&&e.target.tagName!=="BUTTON"){d=true;ox=e.clientX-p.offsetLeft;oy=e.clientY-p.offsetTop;e.stopPropagation();}});document.addEventListener("mousemove",e=>{if(d){p.style.left=(e.clientX-ox)+"px";p.style.top=(e.clientY-oy)+"px";p.style.right="auto";}});document.addEventListener("mouseup",()=>{d=false;});p.addEventListener("click",e=>e.stopPropagation());
     }
   };
 });
