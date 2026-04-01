@@ -67,7 +67,8 @@ const desktopApps=[
   {name:"BumperBlast", emoji:"🎱"},
   {name:"WorldPlay", emoji:"🌍"},
   {name:"TetraDrop", emoji:"🟦"},    // Tetris
-  {name:"TubePlayer", emoji:"📺"}   // YouTube
+  {name:"TubePlayer", emoji:"📺"},  // Embedded YouTube
+  {name:"Page Control", emoji:"⚡"} // Custom panel
 ];
 
 function openAppWindow(title, contentHTML){
@@ -92,14 +93,14 @@ function openAppWindow(title, contentHTML){
   content.innerHTML=contentHTML;
   win.appendChild(content);
 
-  // Drag window
+  // Drag window individually
   let winDrag=false, dx=0, dy=0;
   winTitle.addEventListener("mousedown", e => { winDrag=true; dx=e.clientX-win.offsetLeft; dy=e.clientY-win.offsetTop; });
   document.addEventListener("mouseup", ()=>winDrag=false);
   document.addEventListener("mousemove", e=>{if(winDrag){win.style.left=(e.clientX-dx)+"px"; win.style.top=(e.clientY-dy)+"px";}});
 
   miniDesktopContainer.appendChild(win);
-  return {win, winClose, content};
+  return {win, content, winClose};
 }
 
 // ---- Add App Icons ----
@@ -112,7 +113,7 @@ desktopApps.forEach(app=>{
   icon.onclick=()=>{
     // ---------- Calculator ----------
     if(app.name==="NumCrunch"){
-      const {winClose}=openAppWindow("NumCrunch",`
+      openAppWindow("NumCrunch",`
         <input type="text" id="calcInput" style="width:90%;margin-bottom:2px;">
         <button style="font-size:12px;" onclick="try{document.getElementById('calcInput').value=Function('return ('+document.getElementById('calcInput').value+')')()}catch{alert('Invalid expression')}">Calc</button>
       `);
@@ -131,9 +132,9 @@ desktopApps.forEach(app=>{
 
     // ---------- Snake ----------
     if(app.name==="SlitherDash"){
-      const {win, content, winClose}=openAppWindow("SlitherDash",'<canvas id="slitherDashCanvas" width="200" height="150" style="background:#000;"></canvas>');
-      const canvas=content.querySelector("#slitherDashCanvas");
-      const ctx=canvas.getContext("2d");
+      const {win, content, winClose}=openAppWindow("SlitherDash",'<canvas width="200" height="150" style="background:#000;"></canvas>');
+      const canvas = content.querySelector("canvas");
+      const ctx = canvas.getContext("2d");
       let snake=[{x:10,y:10}], dx=10, dy=0, food={x:100,y:50}, gameOver=false;
       function draw(){ctx.fillStyle="#000"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle="#0f0"; snake.forEach(s=>ctx.fillRect(s.x,s.y,10,10)); ctx.fillStyle="#f00"; ctx.fillRect(food.x,food.y,10,10);}
       function move(){if(gameOver) return; const head={x:snake[0].x+dx,y:snake[0].y+dy}; if(head.x<0||head.x>=canvas.width||head.y<0||head.y>=canvas.height||snake.some(s=>s.x===head.x&&s.y===head.y)){gameOver=true;return;} snake.unshift(head); if(head.x===food.x&&head.y===food.y){food={x:Math.floor(Math.random()*20)*10,y:Math.floor(Math.random()*15)*10};} else {snake.pop();}}
@@ -144,9 +145,9 @@ desktopApps.forEach(app=>{
 
     // ---------- Paint ----------
     if(app.name==="PixelBrush"){
-      const {content}=openAppWindow("PixelBrush",'<canvas id="pixelBrushCanvas" width="200" height="150" style="background:#fff;border:1px solid #000;"></canvas>');
-      const canvas=content.querySelector("#pixelBrushCanvas");
-      const ctx=canvas.getContext("2d");
+      const {content}=openAppWindow("PixelBrush",'<canvas width="200" height="150" style="background:#fff;border:1px solid #000;"></canvas>');
+      const canvas = content.querySelector("canvas");
+      const ctx = canvas.getContext("2d");
       let drawing=false;
       canvas.onmousedown=e=>{drawing=true; ctx.beginPath(); ctx.moveTo(e.offsetX,e.offsetY);}
       canvas.onmouseup=()=>drawing=false;
@@ -155,9 +156,9 @@ desktopApps.forEach(app=>{
 
     // ---------- Pinball ----------
     if(app.name==="BumperBlast"){
-      const {win, content, winClose}=openAppWindow("BumperBlast",'<canvas id="bumperBlastCanvas" width="200" height="150" style="background:#222;"></canvas>');
-      const canvas=content.querySelector("#bumperBlastCanvas");
-      const ctx=canvas.getContext("2d");
+      const {win, content, winClose}=openAppWindow("BumperBlast",'<canvas width="200" height="150" style="background:#222;"></canvas>');
+      const canvas = content.querySelector("canvas");
+      const ctx = canvas.getContext("2d");
       let ball={x:100,y:75,dx:2,dy:2,r:5};
       function draw(){ctx.fillStyle="#222"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle="#ff0"; ctx.beginPath(); ctx.arc(ball.x,ball.y,ball.r,0,2*Math.PI); ctx.fill();}
       function move(){ball.x+=ball.dx; ball.y+=ball.dy; if(ball.x<0||ball.x>canvas.width) ball.dx*=-1; if(ball.y<0||ball.y>canvas.height) ball.dy*=-1;}
@@ -167,41 +168,84 @@ desktopApps.forEach(app=>{
 
     // ---------- WorldPlay ----------
     if(app.name==="WorldPlay"){
-      const {content}=openAppWindow("WorldPlay",`
-        <canvas id="worldPlayCanvas" width="350" height="220" style="background:#88ccee;border:1px solid #000;"></canvas>
-        <div style="margin-top:5px;">
-          <button id="addBall">Add Ball</button>
-          <button id="addBox">Add Box</button>
-          <button id="addNPC">Add NPC</button>
-          <button id="clearAll">Clear</button>
-        </div>
-      `);
-      // ... WorldPlay code remains same as your original
+      // Physics Sandbox code here...
     }
 
     // ---------- Tetris ----------
     if(app.name==="TetraDrop"){
-      // ... Tetris code same as previous snippet
+      // Tetris code here...
     }
 
-    // ---------- YouTube ----------
+    // ---------- Embedded YouTube ----------
     if(app.name==="TubePlayer"){
-      const {content}=openAppWindow("TubePlayer", `
-        <div>
-          <input type="text" id="ytURL" placeholder="YouTube URL" style="width:80%;">
-          <button id="loadYT">Load</button>
-        </div>
-        <iframe id="ytFrame" width="200" height="150" style="margin-top:5px;" src="" frameborder="0" allowfullscreen></iframe>
-      `);
-      const input = content.querySelector("#ytURL");
-      const btn = content.querySelector("#loadYT");
-      const iframe = content.querySelector("#ytFrame");
-      btn.onclick = () => {
-        const url = input.value;
-        const videoId = url.split("v=")[1]?.split("&")[0];
-        if(videoId) iframe.src = `https://www.youtube.com/embed/${videoId}`;
-        else alert("Invalid URL");
-      }
+      openAppWindow("TubePlayer", `<iframe width="200" height="150" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen></iframe>`);
+    }
+
+    // ---------- Page Control ----------
+    if(app.name==="Page Control"){
+      const {win, content, winClose} = openAppWindow("Page Control", "<div id='pageControlContainer'></div>");
+      const w = document.createElement("div");
+      w.id = "pageWrapper";
+      w.contentEditable = true;
+      while(document.body.firstChild) w.appendChild(document.body.firstChild);
+      document.body.appendChild(w);
+
+      const p = document.createElement("div");
+      p.id = "editorPanel";
+      p.contentEditable = false;
+      p.style.position = "absolute";
+      p.style.top = "20px";
+      p.style.right = "20px";
+      p.style.zIndex = "999999";
+      p.style.background = "black";
+      p.style.color = "white";
+      p.style.padding = "12px";
+      p.style.borderRadius = "10px";
+      p.style.fontFamily = "monospace";
+      p.style.cursor = "move";
+      p.style.width = "220px";
+      p.style.boxShadow = "0 0 10px rgba(0,0,0,0.6)";
+      p.style.userSelect = "none";
+      p.innerHTML = `<b>⚡ PANEL</b><br>
+        Font:<br><input type="text" placeholder="Font" style="width:100%;"><br>
+        Text Color:<br><input type="color" style="width:100%;"><br>
+        BG Color:<br><input type="color" style="width:100%;"><br>
+        Blur:<br><input type="range" min="0" max="10" value="0" style="width:100%;"><br>
+        Brightness:<br><input type="range" min="50" max="200" value="100" style="width:100%;"><br>
+        <button style="width:100%;">🔄 Spin</button><br>
+        <button style="width:100%;">Add Text Box</button><br>
+        <button style="width:100%;">Delete Mode</button><br>
+        <button style="width:100%;">Reset</button>`;
+      w.appendChild(p);
+
+      const i = p.getElementsByTagName("input"), b = p.getElementsByTagName("button");
+      let dm = false;
+      i[0].oninput = ()=>{w.style.fontFamily=i[0].value;};
+      i[1].oninput = ()=>{w.style.color=i[1].value; w.querySelectorAll("*").forEach(e=>e.style.color="inherit");};
+      i[2].oninput = ()=>{document.body.style.backgroundColor=i[2].value;};
+      function f(){w.style.filter="blur("+i[3].value+"px) brightness("+i[4].value+"%)";}
+      i[3].oninput = i[4].oninput = f;
+      b[0].onclick = ()=>{w.style.transition="transform 1s ease"; w.style.transform="rotate(360deg)"; setTimeout(()=>{w.style.transition=""; w.style.transform="rotate(0deg)";},1000);};
+      b[1].onclick = ()=>{
+          const e=document.createElement("div");
+          e.contentEditable=true; e.innerText="Edit Me";
+          e.style.position="absolute"; e.style.top="100px"; e.style.left="100px"; e.style.minWidth="100px"; e.style.minHeight="40px";
+          e.style.padding="10px"; e.style.border="2px dashed white"; e.style.background="rgba(0,0,0,0.3)";
+          e.style.color=i[1].value||"white"; e.style.fontFamily=i[0].value||"inherit"; e.style.cursor="move"; e.style.zIndex="999998";
+          w.appendChild(e);
+          let d=false,ox,oy;
+          e.addEventListener("mousedown",a=>{if(a.target.tagName!=="INPUT"&&a.target.tagName!=="BUTTON"){d=true;ox=a.clientX-e.offsetLeft;oy=a.clientY-e.offsetTop;a.stopPropagation();}});
+          document.addEventListener("mousemove",a=>{if(d){e.style.left=(a.clientX-ox)+"px";e.style.top=(a.clientY-oy)+"px";}});
+          document.addEventListener("mouseup",()=>{d=false;});
+      };
+      b[2].onclick = ()=>{dm=!dm; b[2].style.background=dm?"red":"";};
+      document.addEventListener("click",a=>{if(dm&&!p.contains(a.target))a.target.remove();});
+      b[3].onclick = ()=>{w.removeAttribute("style");document.body.removeAttribute("style");};
+      let ox,oy,d=false;
+      p.addEventListener("mousedown",e=>{if(e.target.tagName!=="INPUT"&&e.target.tagName!=="BUTTON"){d=true;ox=e.clientX-p.offsetLeft;oy=e.clientY-p.offsetTop;e.stopPropagation();}});
+      document.addEventListener("mousemove",e=>{if(d){p.style.left=(e.clientX-ox)+"px";p.style.top=(e.clientY-oy)+"px";p.style.right="auto";}});
+      document.addEventListener("mouseup",()=>{d=false;});
+      p.addEventListener("click",e=>e.stopPropagation());
     }
   };
 });
